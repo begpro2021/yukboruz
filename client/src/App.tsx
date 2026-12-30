@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import AuthScreen from "./components/AuthScreen";
 import Workspace, { type Section } from "./components/Workspace";
+import AccountPage from "./pages/AccountPage";
 import CargosPage from "./pages/CargosPage";
 import LandingPage from "./pages/LandingPage";
 import OverviewPage from "./pages/OverviewPage";
+import ReportsPage from "./pages/ReportsPage";
 import TripsPage from "./pages/TripsPage";
 import TrucksPage from "./pages/TrucksPage";
 import { ApiError, api } from "./lib/api";
@@ -62,15 +64,19 @@ export default function App() {
     return () => { active = false; };
   }, [navigate, pathname]);
 
+  function leave(path: "/" | "/login") {
+    setUser(null);
+    setSection("overview");
+    navigate(path);
+  }
+
   async function logout() {
     try {
       await api("/auth/logout", { method: "POST" });
     } catch (error) {
       setConnectionError(error instanceof Error ? error.message : "Server bilan bog'lanib bo'lmadi.");
     } finally {
-      setUser(null);
-      setSection("overview");
-      navigate("/login");
+      leave("/login");
     }
   }
 
@@ -104,7 +110,9 @@ export default function App() {
       {section === "overview" && <OverviewPage user={user} onNavigate={setSection} />}
       {section === "cargos" && <CargosPage user={user} />}
       {section === "trucks" && <TrucksPage user={user} />}
-      {section === "trips" && <TripsPage />}
+      {section === "trips" && <TripsPage user={user} />}
+      {section === "reports" && <ReportsPage />}
+      {section === "account" && <AccountPage user={user} onLogout={() => { void logout(); }} onDeleted={() => leave("/")} />}
     </Workspace>
   );
 }

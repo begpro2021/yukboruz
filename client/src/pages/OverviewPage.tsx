@@ -82,7 +82,7 @@ export default function OverviewPage({ user, onNavigate }: Props) {
             <div className="overview-cargo-top"><span className="cargo-id">{cargo.publicId}</span><span className="status-tag status-open">Ochiq</span></div>
             <h3>{cargo.origin}<span> → </span>{cargo.destination}</h3>
             <p>{cargo.cargoName} · {cargo.weightTons} t · {cargo.bodyType}</p>
-            <div className="overview-cargo-bottom"><strong>{formatUzs(cargo.priceUzs)}</strong><span>{cargo.bids.length} taklif</span></div>
+            <div className="overview-cargo-bottom"><strong>{formatUzs(cargo.priceUzs)}</strong><span>{cargo.bidCount ?? cargo.bids.length} taklif</span></div>
           </article>
         ))}
         {openCargos.length === 0 && <div className="empty-panel">Hozircha ochiq yuk yo‘q.</div>}

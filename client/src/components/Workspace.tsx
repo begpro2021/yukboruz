@@ -1,7 +1,9 @@
 import {
   ArrowUpRight,
   Boxes,
+  CircleUser,
   ClipboardList,
+  Flag,
   LayoutDashboard,
   LogOut,
   Plus,
@@ -10,16 +12,18 @@ import {
 import type { ReactNode } from "react";
 import type { User } from "../types";
 
-export type Section = "overview" | "cargos" | "trucks" | "trips";
+export type Section = "overview" | "cargos" | "trucks" | "trips" | "reports" | "account";
 
 const links: { id: Section; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Bosh sahifa", icon: LayoutDashboard },
   { id: "cargos", label: "Yuklar birjasi", icon: Boxes },
   { id: "trucks", label: "Transportlar", icon: Truck },
   { id: "trips", label: "Mening reyslarim", icon: ClipboardList },
+  { id: "reports", label: "Shikoyatlar", icon: Flag },
+  { id: "account", label: "Hisobim", icon: CircleUser },
 ];
 
-const roleNames: Record<User["role"], string> = {
+export const roleNames: Record<User["role"], string> = {
   SHIPPER: "Yuk egasi",
   DRIVER: "Haydovchi",
   FLEET: "Avtopark",
@@ -35,6 +39,7 @@ type Props = {
 };
 
 export default function Workspace({ user, section, onNavigate, onLogout, children }: Props) {
+  const shown = links.filter((link) => link.id !== "reports" || user.role === "DISPATCHER");
   return (
     <div className="workspace">
       <aside className="sidebar">
@@ -44,7 +49,7 @@ export default function Workspace({ user, section, onNavigate, onLogout, childre
         </a>
         <div className="sidebar-label">ISH MAYDONI</div>
         <nav className="side-nav" aria-label="Asosiy navigatsiya">
-          {links.map(({ id, label, icon: Icon }) => (
+          {shown.map(({ id, label, icon: Icon }) => (
             <button type="button" key={id} onClick={() => onNavigate(id)} className={`nav-link ${section === id ? "is-active" : ""}`}>
               <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
               {id === "cargos" && <ArrowUpRight size={14} className="nav-indicator" />}
@@ -53,10 +58,6 @@ export default function Workspace({ user, section, onNavigate, onLogout, childre
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="sidebar-help">
-            <div className="help-mark">?</div>
-            <div><strong>YUKBOR MVP</strong><span>Asosiy bozor oqimlari</span></div>
-          </div>
           <button type="button" className="nav-link logout-link" onClick={onLogout}>
             <LogOut size={18} strokeWidth={1.8} /><span>Chiqish</span>
           </button>
@@ -84,7 +85,7 @@ export default function Workspace({ user, section, onNavigate, onLogout, childre
       </div>
 
       <nav className="mobile-nav" aria-label="Mobil navigatsiya">
-        {links.map(({ id, label, icon: Icon }) => (
+        {shown.map(({ id, label, icon: Icon }) => (
           <button type="button" key={id} onClick={() => onNavigate(id)} className={section === id ? "is-active" : ""}>
             <Icon size={19} /><span>{label}</span>
           </button>

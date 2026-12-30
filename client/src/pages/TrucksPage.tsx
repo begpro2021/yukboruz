@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, MapPin, Truck as TruckIcon } from "lucide-react";
+import ReportForm from "../components/ReportForm";
 import { api, jsonBody } from "../lib/api";
 import type { Truck, User } from "../types";
 
@@ -13,18 +14,22 @@ export default function TrucksPage({ user }: Props) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [limit, setLimit] = useState(100);
+  const [more, setMore] = useState(false);
 
   useEffect(() => {
     let active = true;
-    api<{ trucks: Truck[] }>("/trucks").then(({ trucks: result }) => {
-      if (active) setTrucks(result);
+    api<{ trucks: Truck[]; more?: boolean }>(`/trucks?limit=${limit}`).then((result) => {
+      if (!active) return;
+      setTrucks(result.trucks);
+      setMore(result.more ?? false);
     }).catch((requestError: unknown) => {
       if (active) setError(requestError instanceof Error ? requestError.message : "Transportlarni yuklab bo'lmadi.");
     }).finally(() => {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [reloadKey]);
+  }, [reloadKey, limit]);
 
   async function createTruck(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,6 +79,22 @@ export default function TrucksPage({ user }: Props) {
     }
   }
 
+  async function deleteTruck(truck: Truck) {
+    if (!window.confirm(`${truck.vehicle}, ${truck.plate} ro‘yxatdan o‘chirilsinmi?`)) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await api(`/trucks/${truck.id}`, { method: "DELETE" });
+      setNotice(`${truck.vehicle} o‘chirildi.`);
+      setReloadKey((key) => key + 1);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Transportni o'chirib bo'lmadi.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const availableCount = trucks.filter((truck) => truck.available).length;
   return (
     <div className="page-stack">
@@ -111,17 +132,23 @@ export default function TrucksPage({ user }: Props) {
               </div>
               <div className="truck-illustration"><TruckIcon size={32} strokeWidth={1.4} /><span>{truck.bodyType}</span></div>
               <h2>{truck.vehicle}</h2>
-              <p className="truck-plate">{truck.plate} <span>·</span> {truck.owner.name}</p>
+              <p className="truck-plate">{truck.plate && <>{truck.plate} <span>·</span> </>}{truck.owner.name}</p>
               <div className="truck-specs"><span>{truck.capacityTons} t yuk</span><span>{truck.volumeM3} m³</span></div>
               <div className="truck-route"><MapPin size={16} /><span><strong>{truck.currentCity}</strong><small>{truck.targetRoute}</small></span></div>
-              {truck.ownerId === user.id && (
-                <button type="button" className={`button ${truck.available ? "button-outline" : "button-dark"} truck-toggle`} disabled={busy} onClick={() => toggleAvailability(truck)}>
-                  {truck.available ? "Band qilish" : "Bo‘sh deb belgilash"}
-                </button>
+              {truck.ownerId === user.id ? (
+                <>
+                  <button type="button" className={`button ${truck.available ? "button-outline" : "button-dark"} truck-toggle`} disabled={busy} onClick={() => toggleAvailability(truck)}>
+                    {truck.available ? "Band qilish" : "Bo‘sh deb belgilash"}
+                  </button>
+                  <button type="button" className="text-button cancel-link" disabled={busy} onClick={() => deleteTruck(truck)}>O‘chirish</button>
+                </>
+              ) : (
+                <ReportForm person={truck.owner} onDone={(text) => { setNotice(text); setReloadKey((key) => key + 1); }} />
               )}
             </article>
           ))}
           {trucks.length === 0 && <div className="empty-panel"><TruckIcon size={23} /><strong>Hozircha transport e'loni yo‘q</strong><span>Transport qo‘shilgach, shu yerda ko‘rinadi.</span></div>}
+          {more && limit < 500 && <button type="button" className="button button-outline" onClick={() => setLimit((size) => size + 100)}>Yana ko‘rsatish</button>}
         </div>
       )}
     </div>

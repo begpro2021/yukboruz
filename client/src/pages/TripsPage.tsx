@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, CircleDot, MapPinned, Truck as TruckIcon } from "lucide-react";
+import ReportForm from "../components/ReportForm";
 import { api, jsonBody } from "../lib/api";
 import { formatUzs, relativeDate } from "../lib/format";
-import type { Trip, TripStatus } from "../types";
+import type { Trip, TripParty, TripStatus, User } from "../types";
 
 const nextStatuses: Partial<Record<TripStatus, TripStatus>> = {
   ASSIGNED: "LOADING",
@@ -22,27 +23,36 @@ const nextLabels: Partial<Record<TripStatus, string>> = {
   IN_TRANSIT: "Yukni topshirish",
 };
 
-export default function TripsPage() {
+function Contact({ role, person }: { role: string; person: TripParty }) {
+  return <span>{role}: {person.name}{person.phone && <> · <a href={`tel:${person.phone}`}>{person.phone}</a></>}</span>;
+}
+
+export default function TripsPage({ user }: { user: User }) {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [limit, setLimit] = useState(100);
+  const [more, setMore] = useState(false);
 
   useEffect(() => {
     let active = true;
-    api<{ trips: Trip[] }>("/trips").then(({ trips: result }) => {
-      if (active) setTrips(result);
+    api<{ trips: Trip[]; more?: boolean }>(`/trips?limit=${limit}`).then((result) => {
+      if (!active) return;
+      setTrips(result.trips);
+      setMore(result.more ?? false);
     }).catch((requestError: unknown) => {
       if (active) setError(requestError instanceof Error ? requestError.message : "Reyslarni yuklab bo'lmadi.");
     }).finally(() => {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [reloadKey]);
+  }, [reloadKey, limit]);
 
   async function updateTrip(trip: Trip, status: TripStatus) {
+    if (status === "CANCELLED" && !window.confirm(`${trip.cargo.publicId} reysi bekor qilinsinmi? Yuk yana bozorga qaytadi, telefon raqamlari yopiladi.`)) return;
     setBusyId(trip.id);
     setError("");
     setNotice("");
@@ -78,6 +88,9 @@ export default function TripsPage() {
             <div className="section-heading"><div><h2>Faol reyslar</h2><p>Har bosqichda holatni yangilab boring.</p></div></div>
             {activeTrips.length > 0 ? <div className="trip-list">{activeTrips.map((trip) => {
               const next = nextStatuses[trip.status];
+              // Yo'ldagi reysni faqat dispetcher bekor qiladi.
+              const canCancel = trip.status !== "IN_TRANSIT" || user.role === "DISPATCHER";
+              const other = trip.shipper.id === user.id ? trip.carrier : trip.shipper;
               return (
                 <article className="trip-card" key={trip.id}>
                   <div className="trip-card-head"><span className="cargo-id">{trip.cargo.publicId}</span><span className="status-tag status-assigned"><CircleDot size={13} />{statusNames[trip.status]}</span><span className="trip-date">{relativeDate(trip.cargo.loadingAt)}</span></div>
@@ -89,13 +102,16 @@ export default function TripsPage() {
                   </div>
                   <div className="trip-progress" aria-label={`Reys ${trip.progressPct}% bajarildi`}><span style={{ transform: `scaleX(${trip.progressPct / 100})` }} /></div>
                   <div className="trip-card-footer">
-                    <span>Yuk egasi: {trip.shipper.name}</span>
+                    <span className="trip-contacts">
+                      <Contact role="Yuk egasi" person={trip.shipper} />
+                      <Contact role="Tashuvchi" person={trip.carrier} />
+                    </span>
                     {next && <button type="button" className="button button-dark button-small" disabled={busyId === trip.id} onClick={() => updateTrip(trip, next)}>
                       {busyId === trip.id ? "Saqlanmoqda..." : nextLabels[trip.status]} <ArrowRight size={14} />
                     </button>}
-                    {trip.status === "ASSIGNED" && <button type="button" className="text-button cancel-link" disabled={busyId === trip.id} onClick={() => updateTrip(trip, "CANCELLED")}>Bekor qilish</button>}
-                    {trip.status === "LOADING" && <button type="button" className="text-button cancel-link" disabled={busyId === trip.id} onClick={() => updateTrip(trip, "CANCELLED")}>Bekor qilish</button>}
+                    {canCancel && <button type="button" className="text-button cancel-link" disabled={busyId === trip.id} onClick={() => updateTrip(trip, "CANCELLED")}>Bekor qilish</button>}
                   </div>
+                  {user.role !== "DISPATCHER" && <ReportForm person={other} cargoId={trip.cargo.id} onDone={setNotice} />}
                 </article>
               );
             })}</div> : <div className="empty-panel"><MapPinned size={23} /><strong>Faol reys topilmadi</strong><span>Taklif qabul qilingach, reys shu yerda paydo bo‘ladi.</span></div>}
@@ -113,6 +129,7 @@ export default function TripsPage() {
               ))}</div>
             </section>
           )}
+          {more && limit < 500 && <button type="button" className="button button-outline" onClick={() => setLimit((size) => size + 100)}>Yana ko‘rsatish</button>}
         </>
       )}
     </div>

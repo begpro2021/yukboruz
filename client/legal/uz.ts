@@ -1,0 +1,102 @@
+import type { LegalTexts } from "./types";
+
+// oʻ va gʻ uchun U+02BB, tutuq belgisi uchun U+02BC yoziladi: yangi alifbo va kirill shundan chiqadi (alifbo.ts).
+export const uz: LegalTexts = {
+  languages: "Til",
+  updated: "Yangilangan sana: {date}",
+  draft: "LOYIHA. Operator nomi va aloqa maʼlumotlari hali yozilmagan, matnni huquqshunos koʻrib chiqmagan.",
+  contact: {
+    title: "Operator va aloqa",
+    text: "YUKBOR operatori: {operator}. Savol, soʻrov va eʼtirozlar uchun: {contacts}.",
+    missing: "[yozilmagan]",
+  },
+  privacy: {
+    title: "Maxfiylik siyosati",
+    lead: "YUKBOR yuk egasi bilan tashuvchini uchrashtiradi. Bu sahifada qanday maʼlumot olishimiz, uni kim koʻrishi va qanday oʻchirish mumkinligi yozilgan. Siyosat mobil ilova va veb-sayt uchun bir xil.",
+    sections: [
+      ["Qanday maʼlumot olamiz", [
+        "Profil: ism yoki korxona nomi, telefon raqami, rol va parol. Parolning oʻzi saqlanmaydi, faqat undan olingan va ortga qaytarib boʻlmaydigan izi saqlanadi.",
+        "Yuk eʼloni: qayerdan va qayerga, yuk nomi, ogʻirligi, hajmi, kuzov turi, narxi va yuklash vaqti.",
+        "Taklif: narx, izoh va tanlangan mashina.",
+        "Transport: rusumi, davlat raqami, kuzovi, sigʻimi, oʻzingiz yozgan shahar va yoʻnalish.",
+        "Reys: ikki tomon, kelishilgan narx, holati va vaqti.",
+        "Shikoyat va bloklash: kim, kim ustidan, sababi va izohi.",
+        "Kirish belgisi (cookie): parolni qayta-qayta yozmasligingiz uchun kerak. 30 kun ishlatilmasa, oʻchadi.",
+        "IP manzil va qidiruv soʻzi: birinchisi urinishlar sonini cheklash, ikkinchisi mos eʼlonni topish uchun kerak. Bazaga yozilmaydi, lekin server xizmatlarining texnik jurnalida vaqtincha qolishi mumkin.",
+      ]],
+      ["Nimani olmaymiz", "Ilova joylashuvingizni (GPS), kontaktlaringizni, rasmlaringizni va qoʻngʻiroqlar tarixini soʻramaydi. Reklama va kuzatuv xizmatlari ulanmagan. YUKBOR toʻlov olmaydi, shuning uchun bank kartangiz maʼlumoti ham bizda boʻlmaydi."],
+      ["Nima uchun ishlatamiz", [
+        "Eʼlon, taklif va reyslarni koʻrsatish uchun.",
+        "Kelishgan ikki tomon bir-biri bilan bogʻlanishi uchun.",
+        "Aldov va qoidabuzarlikni toʻxtatish, savollarga javob berish uchun.",
+      ]],
+      ["Kim nimani koʻradi", [
+        "Har kim, profilga kirmagan mehmon ham: ochiq yukning yoʻnalishi, nomi, ogʻirligi, hajmi, narxi va yuklash vaqti. Ismingiz va raqamingiz koʻrinmaydi.",
+        "Profilga kirganlar: yuk egasining ismi va roli, takliflar soni, boʻsh mashinaning rusumi, shahri, yoʻnalishi va egasining ismi. Davlat raqami koʻrinmaydi.",
+        "Yuk egasi: oʻz yukiga kelgan taklifdagi ism, narx, izoh, mashina va uning davlat raqami. Boshqa tashuvchilar sizning narxingizni koʻrmaydi.",
+        "Reysning ikki tomoni: taklif tanlangach bir-birining telefon raqami. Reys bekor qilinsa, raqamlar yana yopiladi.",
+        "YUKBOR dispetcheri: barcha eʼlon, taklif, reys, telefon raqami va shikoyatlar. Bu yordam berish va qoidabuzarlikni toʻxtatish uchun kerak.",
+      ], "Maʼlumotingizni sotmaymiz va reklama uchun bermaymiz. Davlat organlariga faqat qonunda belgilangan tartibda beriladi."],
+      ["Qayerda saqlanadi", "Serverlar Oʻzbekistondan tashqarida joylashgan: veb-sayt Vercel, server Render, maʼlumotlar bazasi Neon xizmatida. Roʻyxatdan oʻtganda maʼlumotingiz oʻsha yerda saqlanishiga ham rozilik berasiz. Veb-saytning shriftlari Google serveridan yuklanadi, bunda Google IP manzilingizni koʻradi."],
+      ["Qancha saqlanadi",
+        "Maʼlumotingiz profilni oʻchirguningizcha saqlanadi. Profil oʻchsa, ism, telefon raqami, parol, eʼlonlar, takliflar, transport, shikoyat va bloklashlar darhol oʻchadi.",
+        "Yakunlangan va bekor qilingan reyslar ikkinchi tomonning ham tarixi, shuning uchun yoʻnalish, yuk, narx va holat qoladi, lekin ismingiz, raqamingiz va mashinangiz koʻrinmaydi. Zaxira nusxalarda oʻchgan maʼlumot ular yangilanguncha turishi mumkin."],
+      ["Huquqlaringiz", [
+        "Siz haqingizda qanday maʼlumot borligini soʻrash.",
+        "Xato maʼlumotni tuzatishni soʻrash.",
+        "Profilni istalgan vaqtda oʻzingiz oʻchirish.",
+        "Rozilikni qaytarib olish: buning uchun profilni oʻchirish kifoya.",
+      ], "Bu huquqlarni Oʻzbekiston Respublikasining “Shaxsga doir maʼlumotlar toʻgʻrisida”gi qonuni ham beradi."],
+      ["Xavfsizlik", "Aloqa shifrlangan (HTTPS), parol terish urinishlari cheklangan. Shunga qaramay hech bir tizim toʻliq xavfsiz emas: parolingizni hech kimga aytmang va boshqa joyda ishlatmang."],
+      ["Yosh chegarasi", "YUKBOR 18 yoshga toʻlganlar uchun. Kichikroq odamning maʼlumoti bizga tushib qolganini bilsangiz, yozing, uni oʻchiramiz."],
+      ["Oʻzgarishlar", "Siyosat oʻzgarsa, yangi matn va sanasi shu sahifada chiqadi."],
+    ],
+  },
+  terms: {
+    title: "Foydalanish shartlari",
+    lead: "Roʻyxatdan oʻtib, shu shartlarga rozilik berasiz. Rozi boʻlmasangiz, mobil ilovada ochiq yuklarni baribir koʻrasiz, lekin yuk joylay va taklif yubora olmaysiz.",
+    sections: [
+      ["YUKBOR nima qiladi", "YUKBOR eʼlonlar maydoni: yuk egasi yukini joylaydi, tashuvchi narx taklif qiladi, yuk egasi bittasini tanlaydi. YUKBOR yuk tashimaydi, ekspeditor emas va tashish shartnomasining tomoni emas. Kelishuv yuk egasi va tashuvchi oʻrtasida tuziladi."],
+      ["Toʻlov", "YUKBOR orqali toʻlov qilinmaydi. Narx va toʻlov tartibini ikki tomon oʻzaro kelishadi."],
+      ["Profil", [
+        "Ism yoki korxona nomi va telefon raqami haqiqiy va oʻzingizniki boʻlsin.",
+        "Siz 18 yoshga toʻlgansiz.",
+        "Parolingizni hech kimga bermang: profilingizdan qilingan ishlar uchun oʻzingiz javob berasiz.",
+      ]],
+      ["Eʼlon, taklif va reys", [
+        "Faqat haqiqiy yuk va haqiqiy mashinani joylang.",
+        "Tanlanmagan taklifni oʻzgartirish yoki qaytarib olish mumkin.",
+        "Taklif tanlangach reys ochiladi va ikki tomon bir-birining raqamini koʻradi.",
+        "Mashina yoʻlga chiqquncha reysni ikki tomon ham bekor qila oladi. Yoʻldagi reysni faqat dispetcher bekor qiladi.",
+      ]],
+      ["Nimalar taqiqlanadi", [
+        "Soxta eʼlon, soxta narx, birovning ismi, raqami yoki hujjati.",
+        "Qonun taqiqlagan yuk: qurol, giyohvand modda, oʻgʻirlangan mol va boshqalar. Xavfli yukni yashirish.",
+        "Haqorat, tahdid, kamsitish va uyatsiz matn.",
+        "Aldab pul olish, shu jumladan oldindan toʻlov olib yoʻqolish.",
+        "Reklama va bir xil eʼlonni qayta-qayta joylash.",
+        "Boshqalarning raqamini yigʻish va yukdan boshqa maqsadda ishlatish.",
+        "Dastur yordamida ommaviy soʻrov yuborish va tizim ishiga xalaqit berish.",
+      ]],
+      ["Shikoyat va nazorat", "Har bir eʼlon va foydalanuvchi ustidan shikoyat yuborish, foydalanuvchini bloklash mumkin. Bloklangan odam bilan bir-biringizning eʼlonlaringizni koʻrmaysiz. Dispetcher shikoyatni koʻrib chiqadi, qoidani buzgan eʼlonni olib tashlaydi va profilni toʻxtata oladi. Qarorga rozi boʻlmasangiz, bizga yozing."],
+      ["Javobgarlik",
+        "YUKBOR foydalanuvchilarning hujjatlarini, yukni va mashinani tekshirmaydi. Yuklashdan oldin ikkinchi tomonning hujjatlarini oʻzingiz tekshiring va yozma shartnoma tuzing.",
+        "Yukning yoʻqolishi, shikastlanishi, kechikish va toʻlov haqidagi bahslarni ikki tomon oʻzaro hal qiladi. Xizmat vaqtincha ishlamay qolishi mumkin. Qonun boʻyicha cheklab boʻlmaydigan javobgarlik oʻz kuchida qoladi."],
+      ["Profilni yopish", "Profilingizni istalgan vaqtda oʻchira olasiz. Faol reys boʻlsa, avval uni yakunlang yoki bekor qiling."],
+      ["Qonun va bahslar", "Bu shartlarga Oʻzbekiston Respublikasi qonunchiligi qoʻllanadi. Bahs avval muzokara bilan, kelishilmasa sudda hal qilinadi."],
+      ["Oʻzgarishlar", "Shartlar oʻzgarsa, yangi matn va sanasi shu sahifada chiqadi."],
+    ],
+  },
+  deletion: {
+    title: "YUKBOR profilini oʻchirish",
+    lead: "YUKBOR ilovasi va saytidagi profilingizni (hisobingizni) istalgan vaqtda oʻzingiz oʻchirasiz. Tasdiqlaganingizdan soʻng maʼlumot darhol oʻchadi va uni tiklab boʻlmaydi.",
+    sections: [
+      ["Mobil ilovada", { steps: ["“Profil” boʻlimini oching.", "“Profilni oʻchirish” tugmasini bosing.", "Parolingizni yozib, tasdiqlang."] }],
+      ["Veb-saytda", { steps: ["{app} sahifasida profilingizga kiring.", "“Hisobim” boʻlimini oching.", "“Hisobni oʻchirish” qatorini oching, parolingizni yozib, tasdiqlang."] }],
+      ["Kira olmasangiz", "Parolni unutgan boʻlsangiz yoki profilingiz toʻxtatilgan boʻlsa, bizga yozing va profil ochilgan telefon raqamini koʻrsating. Raqam sizniki ekanini tekshirib, profilni oʻchiramiz."],
+      ["Nima oʻchadi", ["Ism yoki korxona nomi, telefon raqami va parol.", "Eʼlonlar, takliflar va transport.", "Siz yuborgan va siz haqingizdagi shikoyatlar, bloklashlar."]],
+      ["Nima qoladi", "Yakunlangan va bekor qilingan reyslar ikkinchi tomon tarixida muddatsiz qoladi: yoʻnalish, yuk, narx va holat. Ularda ismingiz, raqamingiz va mashinangiz koʻrinmaydi."],
+      ["Faol reys boʻlsa", "Avval reysni yakunlang yoki bekor qiling, keyin profilni oʻchirasiz."],
+    ],
+  },
+};

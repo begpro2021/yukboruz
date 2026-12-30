@@ -16,7 +16,7 @@ export interface Bid {
   note: string | null;
   status: "PENDING" | "ACCEPTED" | "REJECTED";
   driver: Pick<User, "id" | "name">;
-  truck: { id: string; vehicle: string; plate: string; bodyType?: string } | null;
+  truck: { id: string; vehicle: string; plate: string | null; bodyType?: string } | null;
 }
 
 export interface Cargo {
@@ -34,8 +34,13 @@ export interface Cargo {
   status: CargoStatus;
   loadingAt: string | null;
   createdAt: string;
+  /** Dispetcher qoidabuzarlik uchun olib tashlagan vaqti. */
+  removedAt?: string | null;
   owner: Pick<User, "id" | "name" | "role">;
+  /** Yuk egasi va dispetcherga hamma taklif, boshqalarga faqat o'zining taklifi keladi. */
   bids: Bid[];
+  /** Jami takliflar soni. Eski server uni yubormaydi. */
+  bidCount?: number;
 }
 
 export interface Truck {
@@ -43,7 +48,8 @@ export interface Truck {
   publicId: string;
   ownerId: string;
   vehicle: string;
-  plate: string;
+  /** Begona mashinaning raqami yuborilmaydi. */
+  plate: string | null;
   bodyType: string;
   capacityTons: number;
   volumeM3: number;
@@ -53,13 +59,30 @@ export interface Truck {
   owner: Pick<User, "id" | "name" | "role">;
 }
 
+export type TripParty = Pick<User, "id" | "name"> & { phone?: string | null; deleted?: boolean };
+
 export interface Trip {
   id: string;
   status: TripStatus;
   progressPct: number;
   cargo: Pick<Cargo, "id" | "publicId" | "origin" | "destination" | "cargoName" | "weightTons" | "loadingAt">;
-  shipper: Pick<User, "id" | "name">;
-  carrier: Pick<User, "id" | "name">;
+  shipper: TripParty;
+  carrier: TripParty;
   bid: { amountUzs: number };
   truck: { vehicle: string; plate: string } | null;
+}
+
+export type ReportReason = "FAKE" | "WRONG_INFO" | "OFFENSIVE" | "OTHER";
+export type ReportStatus = "NEW" | "DONE";
+
+export interface Report {
+  id: string;
+  reason: ReportReason;
+  note: string | null;
+  status: ReportStatus;
+  createdAt: string;
+  /** Mehmon yuborgan bo'lsa null. */
+  reporter: Pick<User, "id" | "name" | "phone"> | null;
+  target: User & { suspendedAt: string | null };
+  cargo: (Pick<Cargo, "id" | "publicId" | "origin" | "destination" | "cargoName" | "status" | "ownerId"> & { removedAt: string | null }) | null;
 }

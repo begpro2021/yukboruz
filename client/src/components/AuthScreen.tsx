@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, LockKeyhole, Truck } from "lucide-react";
 import { api, jsonBody } from "../lib/api";
 import type { User, UserRole } from "../types";
+import LegalLinks from "./LegalLinks";
 
 type Props = {
   initialMode?: "login" | "register";
@@ -41,7 +42,7 @@ export default function AuthScreen({ initialMode = "login", onModeChange, onAuth
       const path = mode === "login" ? "/auth/login" : "/auth/register";
       const body = mode === "login"
         ? { phone, password }
-        : { name, phone, password, role };
+        : { name, phone, password, role, acceptTerms: true };
       const result = await api<{ user: User }>(path, {
         method: "POST",
         body: jsonBody(body),
@@ -128,6 +129,13 @@ export default function AuthScreen({ initialMode = "login", onModeChange, onAuth
               </label>
             )}
 
+            {mode === "register" && (
+              <label className="consent">
+                <input type="checkbox" required />
+                <span>YUKBOR <LegalLinks /> bilan tanishdim va roziman.</span>
+              </label>
+            )}
+
             {error && <div role="alert" className="inline-alert alert-error">{error}</div>}
             <button type="submit" className="button button-primary auth-submit" disabled={busy}>
               {busy ? "Kutilmoqda..." : mode === "login" ? "Kabinetga kirish" : "Profil yaratish"}
@@ -156,7 +164,7 @@ export default function AuthScreen({ initialMode = "login", onModeChange, onAuth
             </details>
           )}
         </div>
-        <p className="auth-legal">Davom etish orqali foydalanish shartlariga rozilik bildirasiz.</p>
+        {mode === "login" && <p className="auth-legal">YUKBOR <LegalLinks /></p>}
       </section>
     </main>
   );
