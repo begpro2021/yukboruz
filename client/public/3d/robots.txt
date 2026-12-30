@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yukboruz.vercel.app/3d/sitemap.xml

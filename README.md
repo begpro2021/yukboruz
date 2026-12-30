@@ -74,6 +74,8 @@ The repository includes a Vercel config for the React client and a Render Bluepr
 4. `vercel.json` builds `client/dist`, routes the React SPA, and proxies API requests to `https://yukbor-api.onrender.com`; no API secret is needed in Vercel. If Render assigns a different service hostname, update this rewrite destination and redeploy Vercel.
 5. After configuring the exact Vercel origin in Render, check `https://yukbor-api.onrender.com/api/v1/health` and redeploy the API if needed. Open the Vercel URL to use the app.
 
+Until yukbor.uz has its own hosting, the 3D landing page is served at `/3d/` from `client/public/3d`. Those files are built; the source is the separate `yukboruz-landing-3d` folder.
+
 Free instances are suitable for demos, not production. Render spins a free web service down after 15 minutes without inbound traffic; its next request can take about a minute while it wakes. The API therefore requests its own public address every 7 minutes (`server/src/lib/awake.ts`). Running all month takes 744 of the 750 free hours Render gives a workspace, so keep no other free service in it. Neon Free suspends idle compute after about 5 minutes and wakes it on the next database request. The first login or API request after idle may therefore be slow or time out and need retrying. Free-plan limits can change; consult the providers' current terms. Do not use demo seed accounts or synthetic data as production data.
 
 References: [Render free services](https://render.com/docs/free), [Neon pricing](https://neon.com/pricing), [Vercel Hobby plan](https://vercel.com/docs/plans/hobby).
