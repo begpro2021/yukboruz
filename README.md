@@ -7,6 +7,12 @@ YUKBOR is being migrated from a single-file HTML demo to a React + TypeScript we
 - Phone/password accounts and the shipper, driver, fleet, and dispatcher roles
 - Cargo and truck listings with search/filtering
 - Auction bids, accepted bids, and trip status
+- Guests browse open cargo without an account; the owner, phones and bids are never sent to them
+- Reports, blocking and dispatcher moderation (take a listing down, suspend an account)
+- Account deletion in the app and on the web
+- Privacy policy, terms and account-deletion pages in seven languages (`client/legal`)
+
+The Flutter app lives in its own folder, `yukbor_mobile`, and uses the same API.
 
 Live GPS, Telegram OTP, KYC/OneID/Soliq, payments/Escrow, chat, and E-TTN/E-IMZO are not connected in this MVP. Seed records are synthetic demo data.
 
@@ -26,6 +32,38 @@ Live GPS, Telegram OTP, KYC/OneID/Soliq, payments/Escrow, chat, and E-TTN/E-IMZO
 
 The web app is at `http://localhost:5173`; the API health check is `http://localhost:4000/api/v1/health`.
 
+### Dispatcher
+
+A dispatcher sees every trip and phone number and handles reports, so the role cannot be chosen at registration. Register normally, then run this against the right `DATABASE_URL`:
+
+```sh
+npm run dispatcher -w server -- "+998 90 123 45 67"
+```
+
+### Tests
+
+`npm run test` runs everything. The API tests need a separate, migrated PostgreSQL database and are skipped without it:
+
+```sh
+TEST_DATABASE_URL=postgresql://user:password@localhost:5432/yukbor_test npm run test -w server
+```
+
+## Rules the API enforces
+
+- A phone number is shown only to the two sides of a trip and to the dispatcher, and is hidden again when the trip is cancelled.
+- Bid prices go to the cargo owner, the bidder and the dispatcher; everyone else gets only the count. Number plates are hidden from strangers.
+- One pending bid per driver and cargo: sending again changes it, `DELETE /cargos/:id/bids/mine` withdraws it.
+- Either side can cancel a trip until the truck sets off; after that only the dispatcher can.
+- `POST /auth/register` needs `acceptTerms: true`. `POST /cargos` accepts a `requestId`, so a retry after a lost reply does not post the cargo twice.
+- Lists take `limit` (at most 500) and answer with `more`.
+- Deleting an account removes its cargo, bids, trucks, reports, blocks and sessions. Finished and cancelled trips stay for the other side without the name, phone and truck.
+- Sign-in, registration, writes, reports and guest reads are rate limited (`server/src/lib/limits.ts`).
+
+## Before real users
+
+- Fill in `client/legal/operator.ts`. Until then the legal pages carry a draft banner and the build prints a warning.
+- Make sure the demo accounts below do not exist in the production database: their password is public. With `NODE_ENV=production` the API refuses that password for them, but their sample cargo would still be listed.
+
 ## Free hosted preview (Vercel + Render + Neon)
 
 The repository includes a Vercel config for the React client and a Render Blueprint for the Express API. The Vercel app proxies `/api/*` to `https://yukbor-api.onrender.com`; this keeps the browser API and session cookie same-origin. If Render assigns a different service hostname, update the API rewrite destination in `vercel.json` to match it.
@@ -36,7 +74,7 @@ The repository includes a Vercel config for the React client and a Render Bluepr
 4. `vercel.json` builds `client/dist`, routes the React SPA, and proxies API requests to `https://yukbor-api.onrender.com`; no API secret is needed in Vercel. If Render assigns a different service hostname, update this rewrite destination and redeploy Vercel.
 5. After configuring the exact Vercel origin in Render, check `https://yukbor-api.onrender.com/api/v1/health` and redeploy the API if needed. Open the Vercel URL to use the app.
 
-Free instances are suitable for demos, not production. Render spins a free web service down after 15 minutes without inbound traffic; its next request can take about a minute while it wakes. Neon Free suspends idle compute after about 5 minutes and wakes it on the next database request. The first login or API request after idle may therefore be slow or time out and need retrying. Free-plan limits can change; consult the providers' current terms. Do not use demo seed accounts or synthetic data as production data.
+Free instances are suitable for demos, not production. Render spins a free web service down after 15 minutes without inbound traffic; its next request can take about a minute while it wakes. The API therefore requests its own public address every 7 minutes (`server/src/lib/awake.ts`). Running all month takes 744 of the 750 free hours Render gives a workspace, so keep no other free service in it. Neon Free suspends idle compute after about 5 minutes and wakes it on the next database request. The first login or API request after idle may therefore be slow or time out and need retrying. Free-plan limits can change; consult the providers' current terms. Do not use demo seed accounts or synthetic data as production data.
 
 References: [Render free services](https://render.com/docs/free), [Neon pricing](https://neon.com/pricing), [Vercel Hobby plan](https://vercel.com/docs/plans/hobby).
 
@@ -49,7 +87,7 @@ Development demo accounts (created only by the seed command):
 | Avtopark | +998900000003 | Demo1234! |
 | Dispetcher | +998900000004 | Demo1234! |
 
-These are local-only demonstration accounts. Do not use the seed password or sample profile data in production.
+These are local-only demonstration accounts. The seed command refuses to run against a database that is not local. Do not use the seed password or sample profile data in production.
 
 ## Scripts
 

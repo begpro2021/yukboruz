@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { UserRole } from "@prisma/client";
 import { prisma } from "../db.js";
+import { activeUser } from "../lib/visibility.js";
 
 export type AuthenticatedUser = {
   id: string;
@@ -28,8 +29,8 @@ export async function requireAuth(
       return;
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: request.session.userId },
+    const user = await prisma.user.findFirst({
+      where: { id: request.session.userId, ...activeUser },
       select: { id: true, name: true, phone: true, role: true },
     });
 

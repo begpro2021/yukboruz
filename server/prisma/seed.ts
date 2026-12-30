@@ -9,6 +9,13 @@ import {
   UserRole,
 } from "@prisma/client";
 
+// Demo hisoblarning paroli shu faylda ochiq turadi, biri dispetcher: internetdagi bazaga yozib yuborilsa,
+// istalgan odam hamma reys va telefonlarni ko'radi. Shuning uchun faqat shu kompyuterdagi bazaga yoziladi.
+const databaseHost = new URL(process.env.DATABASE_URL ?? "postgresql://localhost").hostname;
+if (!["localhost", "127.0.0.1", "[::1]"].includes(databaseHost)) {
+  throw new Error(`Demo ma'lumotlar faqat mahalliy bazaga yoziladi, bu esa ${databaseHost}.`);
+}
+
 const prisma = new PrismaClient();
 const passwordHash = await bcrypt.hash("Demo1234!", 12);
 

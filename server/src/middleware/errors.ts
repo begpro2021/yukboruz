@@ -12,7 +12,7 @@ export class HttpError extends Error {
   }
 }
 
-export const errorHandler: ErrorRequestHandler = (error, _request, response, _next) => {
+export const errorHandler: ErrorRequestHandler = (error, request, response, _next) => {
   if (error instanceof ZodError) {
     response.status(400).json({
       error: "Kiritilgan ma'lumotlarni tekshiring.",
@@ -34,8 +34,19 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, _ne
     return;
   }
 
-  if (process.env.NODE_ENV !== "production") {
-    console.error(error);
+  // Ikki so'rov bir vaqtda bir narsani o'zgartirmoqchi bo'ldi, baza birini orqaga qaytardi.
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") {
+    response.status(409).json({ error: "Ma'lumot shu payt boshqa so'rovda o'zgardi. Qayta urinib ko'ring." });
+    return;
   }
+
+  // Buzuq JSON yoki juda katta so'rov: express buni status bilan beradi.
+  if (error?.status >= 400 && error?.status < 500) {
+    response.status(error.status).json({ error: "So'rov noto'g'ri tuzilgan." });
+    return;
+  }
+
+  // So'rov tanasi yozilmaydi: unda parol bo'lishi mumkin.
+  console.error(`${request.method} ${request.baseUrl}${request.path}`, error);
   response.status(500).json({ error: "Serverda kutilmagan xatolik yuz berdi." });
 };
